@@ -1,0 +1,6 @@
+/build*/
+/Ready-to-install/
+/.vs/
+/.DS_Store
+*.user
+*.suo

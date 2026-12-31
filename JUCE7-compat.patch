@@ -1,0 +1,41 @@
+diff --git a/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h b/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h
+index a1d1859..0c253f9 100644
+--- a/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h
++++ b/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h
+@@ -1193,7 +1193,7 @@ private:
+         jassert (size >= 0);
+ 
+         auto channelListSize = (size_t) (numChannels + 1) * sizeof (Type*);
+-        auto requiredSampleAlignment = std::alignment_of_v<Type>;
++        auto requiredSampleAlignment = alignof (Type);
+         size_t alignmentOverflow = channelListSize % requiredSampleAlignment;
+ 
+         if (alignmentOverflow != 0)
+diff --git a/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h b/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h
+index e849bef..eb9c26d 100644
+--- a/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h
++++ b/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h
+@@ -161,7 +161,7 @@ protected:
+     AudioPluginInstance() = default;
+     AudioPluginInstance (const BusesProperties& ioLayouts) : AudioProcessor (ioLayouts) {}
+     template <size_t numLayouts>
+-    AudioPluginInstance (const short channelLayoutList[numLayouts][2]) : AudioProcessor (channelLayoutList) {}
++    AudioPluginInstance (const short (&channelLayoutList)[numLayouts][2]) : AudioProcessor (channelLayoutList) {}
+ 
+ private:
+     // It's not safe to add a plain AudioProcessorParameter to an AudioPluginInstance.
+diff --git a/modules/juce_audio_processors/processors/juce_AudioProcessor.h b/modules/juce_audio_processors/processors/juce_AudioProcessor.h
+index aa9995c..aa2331e 100644
+--- a/modules/juce_audio_processors/processors/juce_AudioProcessor.h
++++ b/modules/juce_audio_processors/processors/juce_AudioProcessor.h
+@@ -67,6 +67,10 @@ protected:
+     /** Constructor for AudioProcessors which use layout maps
+         If your AudioProcessor uses layout maps then use this constructor.
+     */
++    template <size_t numLayouts>
++    AudioProcessor (const short (&channelLayoutList)[numLayouts][2])
++        : AudioProcessor (busesPropertiesFromLayoutArray (layoutListToArray (channelLayoutList))) {}
++
+     AudioProcessor (const std::initializer_list<const short[2]>& channelLayoutList)
+         : AudioProcessor (busesPropertiesFromLayoutArray (layoutListToArray (channelLayoutList)))
+     {
